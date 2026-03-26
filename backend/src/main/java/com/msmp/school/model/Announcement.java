@@ -1,4 +1,4 @@
-﻿package com.msmp.school.model;
+package com.msmp.school.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.search.mapper.pojo.mapping.definition.annotation.FullTextField;
+import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,6 +18,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Indexed
 public class Announcement {
 
     @Id
@@ -26,9 +29,11 @@ public class Announcement {
     private UUID schoolId;
 
     @Column(nullable = false)
+    @FullTextField
     private String title;
 
     @Column(nullable = false, columnDefinition = "TEXT")
+    @FullTextField
     private String content;
 
     @Column(nullable = false)
