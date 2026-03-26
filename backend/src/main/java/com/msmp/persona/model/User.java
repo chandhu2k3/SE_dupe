@@ -1,4 +1,4 @@
-﻿package com.msmp.persona.model;
+package com.msmp.persona.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.search.mapper.pojo.mapping.definition.annotation.FullTextField;
+import org.hibernate.search.mapper.pojo.mapping.definition.annotation.Indexed;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -17,6 +19,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Indexed
 public class User {
 
     @Id
@@ -24,15 +27,18 @@ public class User {
     private UUID id;
 
     @Column(unique = true, nullable = false)
+    @FullTextField
     private String email;
 
     @Column(nullable = false)
     private String passwordHash;
 
     @Column(nullable = false)
+    @FullTextField
     private String firstName;
 
     @Column(nullable = false)
+    @FullTextField
     private String lastName;
 
     @Enumerated(EnumType.STRING)
