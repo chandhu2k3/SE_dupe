@@ -1,0 +1,40 @@
+﻿package com.msmp.school.service;
+
+import com.msmp.school.dto.SchoolDTO;
+import com.msmp.school.model.School;
+import com.msmp.school.repository.SchoolRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class SchoolService {
+
+    private final SchoolRepository schoolRepository;
+
+    public List<SchoolDTO> getAllSchools() {
+        return schoolRepository.findAll().stream()
+                .map(this::mapToDTO).toList();
+    }
+
+    public SchoolDTO getSchoolById(UUID id) {
+        School school = schoolRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("School not found"));
+        return mapToDTO(school);
+    }
+
+    private SchoolDTO mapToDTO(School school) {
+        return SchoolDTO.builder()
+                .id(school.getId())
+                .name(school.getName())
+                .code(school.getCode())
+                .address(school.getAddress())
+                .contactEmail(school.getContactEmail())
+                .contactPhone(school.getContactPhone())
+                .isActive(school.isActive())
+                .build();
+    }
+}
