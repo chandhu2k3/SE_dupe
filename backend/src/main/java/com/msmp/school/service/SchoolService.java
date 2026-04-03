@@ -37,6 +37,21 @@ public class SchoolService {
         return mapToDTO(schoolRepository.save(school));
     }
 
+    public SchoolDTO updateSchool(UUID id, SchoolDTO dto) {
+        School school = schoolRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("School not found"));
+        school.setName(dto.getName());
+        school.setCode(dto.getCode());
+        school.setAddress(dto.getAddress());
+        school.setContactEmail(dto.getContactEmail());
+        school.setContactPhone(dto.getContactPhone());
+        return mapToDTO(schoolRepository.save(school));
+    }
+
+    public void deleteSchool(UUID id) {
+        schoolRepository.deleteById(id);
+    }
+
     private SchoolDTO mapToDTO(School school) {
         return SchoolDTO.builder()
                 .id(school.getId())
