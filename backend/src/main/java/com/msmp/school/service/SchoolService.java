@@ -26,6 +26,17 @@ public class SchoolService {
         return mapToDTO(school);
     }
 
+    public SchoolDTO createSchool(SchoolDTO dto) {
+        School school = School.builder()
+                .name(dto.getName())
+                .code(dto.getCode())
+                .address(dto.getAddress())
+                .contactEmail(dto.getContactEmail())
+                .contactPhone(dto.getContactPhone())
+                .build();
+        return mapToDTO(schoolRepository.save(school));
+    }
+
     private SchoolDTO mapToDTO(School school) {
         return SchoolDTO.builder()
                 .id(school.getId())
