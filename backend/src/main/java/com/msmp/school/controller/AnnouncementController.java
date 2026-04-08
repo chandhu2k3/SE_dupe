@@ -6,6 +6,7 @@ import com.msmp.school.dto.AnnouncementDTO;
 import com.msmp.school.service.AnnouncementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,5 +28,16 @@ public class AnnouncementController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return ResponseEntity.ok(
                 announcementService.getAnnouncementsBySchoolAndRole(schoolId, user.getRole().name()));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'TEACHER')")
+    public ResponseEntity<AnnouncementDTO> createAnnouncement(
+            @PathVariable UUID schoolId, @RequestBody AnnouncementDTO dto, Authentication authentication) {
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        dto.setSchoolId(schoolId);
+        dto.setAuthorId(user.getId());
+        return ResponseEntity.ok(announcementService.createAnnouncement(dto));
     }
 }
