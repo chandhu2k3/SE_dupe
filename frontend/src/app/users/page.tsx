@@ -1,65 +1,148 @@
-﻿'use client';
+'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { API_BASE_URL } from '@/lib/constants';
-import { getToken } from '@/lib/auth';
-
-interface User {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: string;
-  schoolId: string;
-  isActive: boolean;
-}
+import { API_BASE_URL, Role } from '@/lib/constants';
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+  const { token } = useAuth();
+  const [users, setUsers] = useState<any[]>([]);
+  const [schools, setSchools] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    firstName: '',
+    lastName: '',
+    role: Role.STUDENT,
+    schoolId: ''
+  });
 
   const fetchData = async () => {
+    if (!token) return;
     try {
-      const token = getToken();
-      const res = await fetch(${"$"}{API_BASE_URL}/users, {
-        headers: { Authorization: Bearer {token} },
+      // Fetch users (simplified for demo, usually need schoolId)
+      const userRes = await fetch(`${API_BASE_URL}/users/me`, {
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-      if (res.ok) setUsers(await res.json());
+      const me = await userRes.json();
+      
+      const queryParams = me.role === 'SUPER_ADMIN' ? '' : `?schoolId=${me.schoolId || ''}`;
+      const listRes = await fetch(`${API_BASE_URL}/users${queryParams}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (listRes.ok) {
+        const data = await listRes.json();
+        setUsers(data);
+      } else {
+        setUsers([me]); // Fallback to current user if list fails
+      }
+
+      // Fetch schools for the form
+      const schoolRes = await fetch(`${API_BASE_URL}/schools`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (schoolRes.ok) {
+        const schoolData = await schoolRes.json();
+        setSchools(schoolData);
+      }
+
+      setLoading(false);
     } catch (err) {
-      setError('Failed to load users');
-    } finally {
+      console.error(err);
       setLoading(false);
     }
   };
 
-  if (loading) return <div style={{ padding: '2rem' }}>Loading...</div>;
-  if (error) return <div style={{ padding: '2rem', color: 'red' }}>{error}</div>;
+  useEffect(() => {
+    fetchData();
+  }, [token]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(formData)
+      });
+
+      if (response.ok) {
+        setShowForm(false);
+        setFormData({ email: '', password: '', firstName: '', lastName: '', role: Role.STUDENT, schoolId: '' });
+        fetchData();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
 
   return (
     <div style={{ padding: '2rem' }}>
-      <h1>User Management</h1>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
+        <h1>User Management</h1>
+        <button 
+          onClick={() => setShowForm(!showForm)}
+          style={{ padding: '0.5rem 1rem', backgroundColor: '#0070f3', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+        >
+          {showForm ? 'Cancel' : 'Add New User'}
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleSubmit} style={{ marginBottom: '2rem', padding: '1rem', border: '1px solid #ccc', borderRadius: '8px', maxWidth: '500px' }}>
+          <h3>Create User</h3>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <input type="text" placeholder="First Name" value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} required style={{ width: '100%', padding: '0.4rem' }} />
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <input type="text" placeholder="Last Name" value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} required style={{ width: '100%', padding: '0.4rem' }} />
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <input type="email" placeholder="Email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} required style={{ width: '100%', padding: '0.4rem' }} />
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <input type="password" placeholder="Password" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} required style={{ width: '100%', padding: '0.4rem' }} />
+          </div>
+          <div style={{ marginBottom: '0.5rem' }}>
+            <select value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as Role})} style={{ width: '100%', padding: '0.4rem' }}>
+              <option value={Role.ADMIN}>Admin</option>
+              <option value={Role.TEACHER}>Teacher</option>
+              <option value={Role.STUDENT}>Student</option>
+            </select>
+          </div>
+          <div style={{ marginBottom: '1rem' }}>
+            <select value={formData.schoolId} onChange={e => setFormData({...formData, schoolId: e.target.value})} required style={{ width: '100%', padding: '0.4rem' }}>
+              <option value="">Select School</option>
+              {schools.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
+          <button type="submit" style={{ padding: '0.5rem 1rem', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px' }}>Save User</button>
+        </form>
+      )}
+
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr style={{ borderBottom: '2px solid #ddd' }}>
-            <th style={{ padding: '0.5rem', textAlign: 'left' }}>Email</th>
-            <th style={{ padding: '0.5rem', textAlign: 'left' }}>Name</th>
-            <th style={{ padding: '0.5rem', textAlign: 'left' }}>Role</th>
-            <th style={{ padding: '0.5rem', textAlign: 'left' }}>Status</th>
+          <tr style={{ backgroundColor: '#f0f0f0' }}>
+            <th style={{ border: '1px solid #ccc', padding: '0.5rem' }}>Name</th>
+            <th style={{ border: '1px solid #ccc', padding: '0.5rem' }}>Email</th>
+            <th style={{ border: '1px solid #ccc', padding: '0.5rem' }}>Role</th>
+            <th style={{ border: '1px solid #ccc', padding: '0.5rem' }}>Status</th>
           </tr>
         </thead>
         <tbody>
-          {users.map((u) => (
-            <tr key={u.id} style={{ borderBottom: '1px solid #eee' }}>
-              <td style={{ padding: '0.5rem' }}>{u.email}</td>
-              <td style={{ padding: '0.5rem' }}>{u.firstName} {u.lastName}</td>
-              <td style={{ padding: '0.5rem' }}>{u.role}</td>
-              <td style={{ padding: '0.5rem' }}>{u.isActive ? 'Active' : 'Inactive'}</td>
+          {users.map(user => (
+            <tr key={user.id}>
+              <td style={{ border: '1px solid #ccc', padding: '0.5rem' }}>{user.firstName} {user.lastName}</td>
+              <td style={{ border: '1px solid #ccc', padding: '0.5rem' }}>{user.email}</td>
+              <td style={{ border: '1px solid #ccc', padding: '0.5rem' }}>{user.role}</td>
+              <td style={{ border: '1px solid #ccc', padding: '0.5rem' }}>{user.isActive ? 'Active' : 'Inactive'}</td>
             </tr>
           ))}
         </tbody>
