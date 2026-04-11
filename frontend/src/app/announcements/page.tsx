@@ -22,6 +22,10 @@ export default function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [targetRole, setTargetRole] = useState('');
 
   useEffect(() => {
     fetchData();
@@ -50,11 +54,49 @@ export default function AnnouncementsPage() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = getToken();
+    await fetch(${"$"}{API_BASE_URL}/schools/{user?.schoolId}/announcements, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: Bearer {token} },
+      body: JSON.stringify({ title, content, targetRole: targetRole || null }),
+    });
+    setShowForm(false);
+    fetchData();
+  };
+
   if (loading) return <div style={{ padding: '2rem' }}>Loading...</div>;
 
   return (
     <div style={{ padding: '2rem' }}>
-      <h1>Announcements</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>Announcements</h1>
+      </div>
+
+      {showForm && (
+        <form onSubmit={handleSubmit} style={{ marginBottom: '2rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '8px' }}>
+          <div style={{ marginBottom: '1rem' }}>
+            <label>Title:</label><br />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required style={{ width: '100%', padding: '0.5rem' }} />
+          </div>
+          <div style={{ marginBottom: '1rem' }}>
+            <label>Content:</label><br />
+            <textarea value={content} onChange={(e) => setContent(e.target.value)} required style={{ width: '100%', padding: '0.5rem', minHeight: '100px' }} />
+          </div>
+          <div style={{ marginBottom: '1rem' }}>
+            <label>Target Role:</label><br />
+            <select value={targetRole} onChange={(e) => setTargetRole(e.target.value)} style={{ padding: '0.5rem' }}>
+              <option value="">All Roles</option>
+              <option value="ADMIN">Admin</option>
+              <option value="TEACHER">Teacher</option>
+              <option value="STUDENT">Student</option>
+            </select>
+          </div>
+          <button type="submit" style={{ padding: '0.5rem 1rem', backgroundColor: '#333', color: 'white', border: 'none', borderRadius: '4px' }}>Create</button>
+        </form>
+      )}
+
       {announcements.length === 0 ? (
         <p>No announcements found.</p>
       ) : (
