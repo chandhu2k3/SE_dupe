@@ -1,4 +1,4 @@
-﻿spring:
+spring:
   profiles:
     active: dev
   datasource:
@@ -15,4 +15,10 @@
         search:
           backend:
             type: lucene
-            directory.root: ./lucene-index
+            directory:
+              type: local-filesystem
+              root: ./lucene/indexes
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
