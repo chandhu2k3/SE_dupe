@@ -4,6 +4,7 @@ import com.msmp.school.dto.SchoolDTO;
 import com.msmp.school.model.School;
 import com.msmp.school.repository.SchoolRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,11 +16,13 @@ public class SchoolService {
 
     private final SchoolRepository schoolRepository;
 
+    @Cacheable(value = "schools")
     public List<SchoolDTO> getAllSchools() {
         return schoolRepository.findAll().stream()
                 .map(this::mapToDTO).toList();
     }
 
+    @Cacheable(value = "school", key = "#id")
     public SchoolDTO getSchoolById(UUID id) {
         School school = schoolRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("School not found"));
