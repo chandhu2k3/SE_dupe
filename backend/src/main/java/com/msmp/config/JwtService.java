@@ -1,4 +1,4 @@
-package com.msmp.config;
+﻿package com.msmp.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -86,3 +86,4 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }
+
