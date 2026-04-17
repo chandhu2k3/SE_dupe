@@ -1,4 +1,4 @@
-package com.msmp.school.service;
+﻿package com.msmp.school.service;
 
 import com.msmp.school.dto.SchoolDTO;
 import com.msmp.school.model.School;
@@ -73,3 +73,4 @@ public class SchoolService {
                 .build();
     }
 }
+
