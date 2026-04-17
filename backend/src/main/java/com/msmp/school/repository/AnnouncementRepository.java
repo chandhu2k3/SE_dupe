@@ -1,4 +1,4 @@
-package com.msmp.school.repository;
+﻿package com.msmp.school.repository;
 
 import com.msmp.school.model.Announcement;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,3 +12,4 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, UUID
     List<Announcement> findAllBySchoolId(UUID schoolId);
     List<Announcement> findAllBySchoolIdAndTargetRoleOrTargetRoleIsNull(UUID schoolId, String targetRole);
 }
+
