@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -150,3 +150,4 @@ export default function UsersPage() {
     </div>
   );
 }
+
