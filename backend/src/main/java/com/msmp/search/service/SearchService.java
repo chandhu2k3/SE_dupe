@@ -1,4 +1,4 @@
-package com.msmp.search.service;
+﻿package com.msmp.search.service;
 
 import com.msmp.persona.model.User;
 import com.msmp.school.model.Announcement;
@@ -47,3 +47,4 @@ public class SearchService {
                 .fetchHits(20);
     }
 }
+
