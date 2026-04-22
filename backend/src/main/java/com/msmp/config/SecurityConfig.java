@@ -1,4 +1,4 @@
-package com.msmp.config;
+﻿package com.msmp.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -57,3 +57,4 @@ public class SecurityConfig {
         return source;
     }
 }
+
