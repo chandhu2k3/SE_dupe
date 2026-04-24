@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 
 export default function SuperAdminDashboard({ data }: { data: any }) {
@@ -28,3 +28,4 @@ export default function SuperAdminDashboard({ data }: { data: any }) {
     </div>
   );
 }
+
