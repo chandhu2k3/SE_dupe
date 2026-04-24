@@ -1,0 +1,20 @@
+﻿# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# Build
+*.class
+*.jar
+target/
+node_modules/
+.next/
+out/
+
+# Logs
+*.log
