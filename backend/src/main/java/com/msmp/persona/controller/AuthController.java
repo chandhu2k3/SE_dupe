@@ -1,4 +1,4 @@
-package com.msmp.persona.controller;
+﻿package com.msmp.persona.controller;
 
 import com.msmp.persona.dto.AuthRequest;
 import com.msmp.persona.dto.AuthResponse;
@@ -28,3 +28,4 @@ public class AuthController {
         return ResponseEntity.ok(authService.authenticate(request));
     }
 }
+
