@@ -1,4 +1,4 @@
-package com.msmp.school.controller;
+﻿package com.msmp.school.controller;
 
 import com.msmp.school.dto.SchoolDTO;
 import com.msmp.school.service.SchoolService;
@@ -48,3 +48,4 @@ public class SchoolController {
         return ResponseEntity.noContent().build();
     }
 }
+
