@@ -1,4 +1,4 @@
-package com.msmp.school.model;
+﻿package com.msmp.school.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -47,3 +47,4 @@ public class School {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 }
+
